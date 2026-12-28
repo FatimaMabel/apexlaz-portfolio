@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project ApexLaz × DC Library — Pre-Official Launch (December 25, 2026)</title>
+<style>
+  @page { size: 1200px 675px; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px; background: #070606;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    perspective: 1400px;
+  }
+  .toolbar { width: 1200px; margin-bottom: 14px; display: flex; justify-content: flex-end; }
+
+  @keyframes gridDrift {
+    0% { background-position: 0px 0px; }
+    100% { background-position: 48px 48px; }
+  }
+  @keyframes auraBreath {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0.95; transform: scale(1.12); }
+  }
+  @keyframes goldShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes scanSweep {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(460%); }
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+    35% { opacity: 0.95; }
+    100% { transform: translateY(-210px) scale(1.2); opacity: 0; }
+  }
+  @keyframes borderGlow {
+    0%, 100% { box-shadow: 0 28px 70px rgba(0,0,0,0.85), 0 0 28px rgba(217, 119, 6, 0.25); }
+    50% { box-shadow: 0 32px 80px rgba(0,0,0,0.9), 0 0 48px rgba(251, 191, 36, 0.52); }
+  }
+  @keyframes liveDot {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 10px #10b981; }
+    50% { opacity: 0.45; transform: scale(1.35); box-shadow: 0 0 18px #34d399; }
+  }
+
+  .card {
+    width: 1200px; height: 675px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 18%, rgba(88, 28, 135, 0.42), transparent 44%),
+      radial-gradient(circle at 18% 85%, rgba(217, 119, 6, 0.22), transparent 46%),
+      linear-gradient(145deg, #12100f 0%, #231A16 55%, #16110e 100%);
+    border: 2px solid #f59e0b; border-radius: 18px; padding: 52px 64px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    animation: borderGlow 4s ease-in-out infinite;
+    transition: transform 0.18s ease-out;
+  }
+
+  .aura-orb {
+    position: absolute; top: -90px; right: -70px; width: 420px; height: 420px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, rgba(59, 23, 100, 0.18) 48%, transparent 72%);
+    animation: auraBreath 6s ease-in-out infinite;
+  }
+
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+    background-image: linear-gradient(#d97706 1px, transparent 1px), linear-gradient(90deg, #d97706 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridDrift 12s linear infinite;
+  }
+
+  .particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .pt {
+    position: absolute; bottom: 80px; width: 4px; height: 4px; border-radius: 50%;
+    background: #fbbf24; box-shadow: 0 0 10px #fbbf24;
+    animation: floatParticle 5s ease-in infinite;
+  }
+  .pt:nth-child(1) { left: 12%; animation-duration: 4.8s; animation-delay: 0.2s; }
+  .pt:nth-child(2) { left: 26%; animation-duration: 6.1s; animation-delay: 1.4s; width: 5px; height: 5px; }
+  .pt:nth-child(3) { left: 44%; animation-duration: 5.3s; animation-delay: 0.7s; }
+  .pt:nth-child(4) { left: 63%; animation-duration: 6.5s; animation-delay: 2.1s; width: 5px; height: 5px; }
+  .pt:nth-child(5) { left: 79%; animation-duration: 4.9s; animation-delay: 0.9s; }
+  .pt:nth-child(6) { left: 91%; animation-duration: 5.8s; animation-delay: 1.8s; }
+
+  .top-row { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+  .pill {
+    background: linear-gradient(90deg, #3b1764, #4c1d95); border: 1px solid #fbbf24; color: #fde68a;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.16em; padding: 9px 20px; border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(59, 23, 100, 0.55);
+  }
+  .brand-tag {
+    color: #fde68a; font-size: 13.5px; font-weight: 800; letter-spacing: 0.15em;
+    background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.28);
+    padding: 7px 15px; border-radius: 8px;
+  }
+
+  .hero { position: relative; z-index: 2; max-width: 960px; }
+  .hero h1 { font-size: 66px; font-weight: 800; line-height: 1.06; margin: 0 0 18px; color: #f7f4f0; letter-spacing: -0.02em; }
+  .hero h1 span {
+    background: linear-gradient(90deg, #d97706 0%, #fde68a 35%, #fbbf24 50%, #fde68a 65%, #d97706 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: goldShimmer 4.2s linear infinite;
+  }
+  .hero p { font-size: 21.5px; color: #e7e2dc; line-height: 1.5; margin: 0 0 24px; max-width: 840px; }
+
+  .telemetry-chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .t-chip {
+    background: rgba(20, 19, 18, 0.78); border: 1px solid #78350f; color: #fde68a;
+    font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+    padding: 7px 14px; border-radius: 8px; letter-spacing: 0.06em;
+  }
+
+  .motion-beam-wrap {
+    position: relative; z-index: 2; width: 100%; height: 7px; border-radius: 999px;
+    background: rgba(217, 119, 6, 0.22); overflow: hidden;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+  }
+  .motion-beam-sweep {
+    width: 24%; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #f59e0b, #fef3c7, #f59e0b, transparent);
+    animation: scanSweep 3s ease-in-out infinite;
+  }
+
+  .bottom-bar {
+    position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(18, 16, 15, 0.9); border: 1px solid #92400e; border-radius: 12px; padding: 17px 24px;
+    backdrop-filter: blur(8px);
+  }
+  .status-group { display: flex; gap: 26px; font-size: 13px; font-weight: 700; align-items: center; }
+  .st-live { color: #6ee7b7; display: inline-flex; align-items: center; gap: 9px; }
+  .dot-live { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; animation: liveDot 1.6s ease-in-out infinite; }
+  .st-road { color: #fde68a; }
+  .sig { font-size: 13px; color: #d6cfc7; font-weight: 700; }
+  @media print { .no-print { display: none !important; } body { padding: 0; background: #141312; } .card { border-radius: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+  
+
+  <div class="card" id="apxCard">
+    <div class="aura-orb"></div>
+    <div class="grid-bg"></div>
+    <div class="particles">
+      <span class="pt"></span><span class="pt"></span><span class="pt"></span>
+      <span class="pt"></span><span class="pt"></span><span class="pt"></span>
+    </div>
+
+    <div class="top-row">
+      <span class="pill">PRE-OFFICIAL LAUNCH // DECEMBER 25, 2026</span>
+      <span class="brand-tag">PROJECT APEXLAZ × DC LIBRARY</span>
+    </div>
+
+    <div class="hero">
+      <h1>Project ApexLaz <span>Is Now Live.</span></h1>
+      <p>Document Control, Cryptographic SHA-256 Verification &amp; Offline Field QR Portal</p>
+      <div class="telemetry-chips">
+        <span class="t-chip">ISO 19650 GOVERNANCE</span>
+        <span class="t-chip">SHA-256 INTEGRITY SEAL</span>
+        <span class="t-chip">ZERO-SIGNAL QR VERIFICATION</span>
+        <span class="t-chip">AUDIT-READY VAULT</span>
+      </div>
+    </div>
+
+    <div class="motion-beam-wrap">
+      <div class="motion-beam-sweep"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="status-group">
+        <span class="st-live"><span class="dot-live"></span> ApexLaz Forensic Engine &amp; Client Portal: LIVE</span>
+        
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;"><a href="./index.html" style="background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#141312;text-decoration:none;padding:9px 16px;border-radius:8px;font-weight:800;font-size:12px;letter-spacing:0.05em;">ENTER PORTAL &rarr;</a></div>
+    </div>
+  </div>
+
+  <script>
+    var card = document.getElementById("apxCard");
+    document.addEventListener("mousemove", function (e) {
+      var x = (window.innerWidth / 2 - e.pageX) / 65;
+      var y = (window.innerHeight / 2 - e.pageY) / 65;
+      card.style.transform = "rotateY(" + (-x) + "deg) rotateX(" + y + "deg)";
+    });
+  </script>
+</body>
+</html>

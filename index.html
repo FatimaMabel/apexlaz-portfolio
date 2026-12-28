@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexLaz — ISO 19650-2 CDE &amp; Verification UI Case Study</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="apexlaz-public.css?v=20261228d" />
+  <style>
+    .apx-topbar { position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; height: auto !important; min-height: 72px; padding: 14px 24px !important; background: rgba(11, 14, 19, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--bdr); }
+    .apx-mod-shell { display: flex; flex-direction: column; }
+    .apx-mod-tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 4px; position: relative; z-index: 2; }
+    .apx-mod-tab { height: 42px; padding: 0 18px; border-radius: 10px 10px 0 0; border: 1px solid var(--bdr); border-bottom: none; background: rgba(18, 22, 29, 0.65); color: var(--muted); font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .apx-mod-tab:hover { color: var(--txt); background: var(--card); }
+    .apx-mod-tab.active { background: var(--card); border-color: var(--gold-bdr); border-top: 2px solid var(--gold); color: var(--gold); margin-bottom: -1px; padding-bottom: 1px; }
+    .apx-mod-pane { border-top-left-radius: 0 !important; }
+    .apx-kpi-val { font-size: clamp(16px, 1.55vw, 22px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .apx-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+    .apx-table-wrap table { min-width: 860px; width: 100%; border-collapse: collapse; }
+    .apx-table-wrap td:nth-child(2) { min-width: 270px; }
+    .apx-table-wrap td:last-child, .apx-table-wrap th:last-child { min-width: 108px; white-space: nowrap; }
+    .apx-mdr-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid var(--bdr); padding-bottom: 12px; }
+    .apx-mdr-tab { height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--bdr); background: var(--bg); color: var(--muted); font-family: var(--font-mono); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .apx-mdr-tab:hover { border-color: var(--gold-bdr); color: var(--txt); }
+    .apx-mdr-tab.active { background: rgba(181,105,53,0.18); border-color: var(--gold-bdr); color: var(--gold); }
+    .apx-tab-cnt { padding: 1px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--bdr); font-size: 11px; color: var(--txt); }
+    @keyframes apxCrimsonPulse {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.32); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0); }
+      50% { border-color: rgba(248, 113, 113, 0.65); box-shadow: 0 0 18px 0 rgba(239, 68, 68, 0.14); }
+    }
+    @keyframes apxDotBeacon {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.22); opacity: 0.75; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .apx-demo-banner { background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.34); color: #FCA5A5; padding: 11px 16px; border-radius: 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; animation: apxCrimsonPulse 3.2s ease-in-out infinite; }
+    .apx-pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #EF4444; margin-right: 8px; vertical-align: middle; animation: apxDotBeacon 1.8s ease-in-out infinite; }
+    .apx-case-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    @media (max-width: 900px) { .apx-case-grid { grid-template-columns: 1fr; } }
+    .apx-case-box { background: var(--bg); border: 1px solid var(--bdr); border-radius: 10px; padding: 14px; font-size: 12.5px; color: var(--muted); }
+    .apx-case-box h4 { color: var(--gold); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; margin-bottom: 6px; text-transform: uppercase; }
+      .apx-pkg-foot .apx-btn { width: 100%; display: inline-flex; justify-content: center; align-items: center; text-align: center; }
+    header.apx-topbar {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 16px !important;
+    }
+    header.apx-topbar > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    header.apx-topbar .apx-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 8px !important;
+      margin-left: auto !important;
+      flex-shrink: 0 !important;
+    }
+    @media (max-width: 1120px) {
+      header.apx-topbar { flex-wrap: wrap !important; }
+      header.apx-topbar .apx-actions { margin-left: 0 !important; flex-wrap: wrap !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="apx-shell">
+    <aside id="apxSideNav" class="apx-sidebar collapsed">
+      <div>
+        <div class="apx-brand-row">
+          <div class="apx-brand-text"><span class="apx-brand-title">ApexLaz</span><span class="apx-brand-sub">Portfolio Prototype // CDE</span></div>
+          <button id="apxSideToggle" class="apx-toggle-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        </div>
+        <nav class="apx-nav-group">
+          
+          <a href="#secOverview" class="apx-nav-item" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="apx-nav-label">Reconciled KPIs</span></a>
+          <a href="#secRegisters" class="apx-nav-item" data-nav data-modtab="paneMdr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span class="apx-nav-label">Controlled MDR (3 Tabs)</span></a>
+          <a href="#secRegisters" class="apx-nav-item" data-nav data-modtab="paneAudit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="apx-nav-label">Audit Logs &amp; Case Study</span></a>
+
+          <a href="#secPackages" class="apx-nav-item active" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span class="apx-nav-label">Lifecycle Packages</span></a>
+        </nav>
+      </div>
+      <div class="apx-sidebar-foot">
+        <button id="apxOpenSandboxBtn" class="apx-sandbox-btn" type="button" title="Live Client-Side WebCrypto SHA-256 Sandbox"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span class="apx-nav-label">SHA-256 Sandbox</span></button>
+      </div>
+    </aside>
+    <div class="apx-main">
+      <header class="apx-topbar">
+        <div><div class="apx-page-eye">PORTFOLIO WORK SAMPLE // ISO 19650-2 WORKFLOW ALIGNMENT &bull; ZERO-SERVER-UPLOAD ARCHITECTURE</div><h1 class="apx-page-title">ApexLaz Document Control &amp; Verification Ledger</h1></div>
+        <div class="apx-actions">
+          <a href="#secCaseStudy" class="apx-btn">Architecture &amp; Scope</a>
+          <button type="button" class="apx-btn" onclick="window.print()">Print / Export PDF</button>
+          <button type="button" class="apx-btn apx-btn-primary" id="apxOpenBookBtn" title="Logs simulated intake to local browser storage only">Simulate Intake (Local)</button>
+          <a href="launch.html" class="apx-btn" title="Opens local dual-portal launcher (launch.html) in sandbox mode" title="Opens local dual-portal launcher (launch.html) in sandbox mode">Launch Portal (Sandbox)</a>
+        </div>
+      </header>
+      <main class="apx-content" style="padding-top: 22px;">
+        <section class="apx-demo-banner">
+          <div><span class="apx-pulse-dot"></span><strong>SIMULATED / SYNTHETIC FIXTURE DATA:</strong> Sample records use deterministic, non-duplicated SHA-256 digests for UI demonstration. No live Procore, City Portal, or Google Drive API is connected.</div>
+          <span class="mono" style="font-size:11px; color:#F87171; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); padding:3px 9px; border-radius:6px;">Client-Side WebCrypto Hashing (Demo Fixtures)</span>
+        </section>
+        
+        <section id="secOverview" style="margin-top: 77px;"><div id="apxKpiGrid" class="apx-kpi-grid"></div></section>
+
+        <div id="secRegisters" class="apx-mod-shell">
+          <div class="apx-mod-tabs" role="tablist">
+            <button type="button" class="apx-mod-tab active" data-mod="paneMdr" role="tab"><span>1. Master Document Register (MDR)</span><span class="apx-tab-cnt" id="cntModMdr">0</span></button>
+            <button type="button" class="apx-mod-tab" data-mod="paneAudit" role="tab"><span>2. Audit Ledger</span><span class="apx-tab-cnt" id="cntModAudit">0</span></button>
+            <button type="button" class="apx-mod-tab" data-mod="paneVideo" role="tab"><span>3. Walkthrough Video Manifest</span><span class="apx-tab-cnt" id="cntModVid">0</span></button>
+          </div>
+          <section id="paneMdr" class="apx-panel apx-mod-pane">
+            <div class="apx-sec-head">
+              <div><div class="apx-sec-eye">CONTROLLED REGISTER FIXTURES // 3 LIFECYCLE TABS</div><h2 class="apx-sec-title">Master Document Register (MDR)</h2></div>
+              <div class="mono" style="font-size:12px; color:var(--gold);" id="apxMdrCount"></div>
+            </div>
+            <div class="apx-mdr-tabs" id="apxMdrTabs">
+              <button type="button" class="apx-mdr-tab active" data-pkg="ALL"><span>All Phases</span><span class="apx-tab-cnt" id="cntAll">0</span></button>
+              <button type="button" class="apx-mdr-tab" data-pkg="Package A"><span>Package A &bull; Pre-Construction</span><span class="apx-tab-cnt" id="cntPkgA">0</span></button>
+              <button type="button" class="apx-mdr-tab" data-pkg="Package B"><span>Package B &bull; Active Construction</span><span class="apx-tab-cnt" id="cntPkgB">0</span></button>
+              <button type="button" class="apx-mdr-tab" data-pkg="Package C"><span>Package C &bull; Post-Construction &amp; Closeout</span><span class="apx-tab-cnt" id="cntPkgC">0</span></button>
+            </div>
+            <div class="apx-toolbar">
+              <input type="search" id="apxMdrSearch" class="apx-input" placeholder="Search ISO 19650-2 code, title, or SHA-256 prefix..." />
+              <select id="apxMdrDiscFilter" class="apx-select"><option value="">All Disciplines</option></select>
+            </div>
+            <div class="apx-table-wrap">
+              <table>
+                <thead><tr><th>Document ID</th><th>Title &amp; QA Module Note</th><th>Discipline</th><th>Stage / Rev</th><th>SHA-256 Fingerprint</th><th>QR Proof</th></tr></thead>
+                <tbody id="apxMdrBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <section id="paneAudit" class="apx-panel apx-mod-pane" style="display:none;">
+            <div class="apx-sec-head"><div><div class="apx-sec-eye">PORTAL SYNC &amp; DELTA RECONCILIATION</div><h2 class="apx-sec-title">Audit Ledger</h2></div></div>
+            <div class="apx-table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Source Portal</th><th>Controlled File</th><th>Size</th><th>Byte vs. Pixel Delta</th><th>SHA-256</th></tr></thead>
+                <tbody id="apxAuditBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <section id="paneVideo" class="apx-panel apx-mod-pane" style="display:none;">
+            <div class="apx-sec-head"><div><div class="apx-sec-eye">FIELD QA &amp; AS-BUILT VISUAL EVIDENCE</div><h2 class="apx-sec-title">Walkthrough Video Manifest</h2></div></div>
+            <div class="apx-vid-grid" id="apxVideoGrid"></div>
+          </section>
+        </div>
+
+        <section id="secCaseStudy" class="apx-panel" style="margin-top: 77px;">
+          <div class="apx-sec-head"><div><div class="apx-sec-eye">PORTFOLIO CASE STUDY // ARCHITECTURE &amp; SCOPE</div><h2 class="apx-sec-title">System Design: Problem &rarr; Approach &rarr; Tradeoffs</h2></div></div>
+          <p style="font-size:13px; color:var(--muted);">Built as a zero-upload verification layer aligned with ISO 19650-2 workflows. Naming validation, QR JSON inspection, and WebCrypto SHA-256 hashing run live in-browser; the 4 Client-Portal verification engines and 3 Contractor-Portal pre-submittal engines are modeled via deterministic fixtures. The frontend UI, ISO 19650-2 naming taxonomy, Dual-Payload QR JSON schema, and client-side WebCrypto SHA-256 verifier run live in-browser; backend portal webhooks (Procore, Municipal Portal, Archive byte-parity sync) are represented via deterministic synthetic fixtures.</p>
+          <div class="apx-case-grid">
+            <div class="apx-case-box"><h4>1. Problem</h4>Contractors and municipal reviewers often work off superseded PDF prints or unclouded revision deltas across disconnected portals (Procore, City Portals, shared drives), causing costly field rework and audit gaps.</div>
+            <div class="apx-case-box"><h4>2. Approach</h4>ISO 19650-2 naming first, then three checks: SHA-256 for byte drift, 180 DPI raster diff for flattened or unclouded sheet edits, and dual-payload QR (offline hash check, online MDR rev check) to catch silent swaps before site prints go out.</div>
+            <div class="apx-case-box"><h4>3. Tradeoffs</h4>Running WebCrypto hashing client-side eliminates server upload latency and preserves document confidentiality, while static fixture data keeps this portfolio demo zero-backend and reproducible without exposing live client files.</div>
+          </div>
+        </section>
+        <section id="secPackages" style="margin-top: 77px;">
+          <div class="apx-sec-head"><div><div class="apx-sec-eye">LIFECYCLE ENGAGEMENT TIERS // COMMERCIAL GUARDRAILS</div><h2 class="apx-sec-title">Diagnostic &amp; Managed Document Control Packages</h2></div></div>
+          <div style="background:rgba(181,105,53,0.08); border:1px solid var(--gold-bdr); border-radius:10px; padding:11px 15px; margin-bottom:16px; font-size:12.5px; color:var(--txt); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <span><strong>Commercial Guardrails:</strong> Non-destructive read-only intake &bull; Zero live cloud storage bloat (client retains 100% file custody in Procore/ACC/Drive) &bull; Scoped per sheet volume &amp; active portal count.</span>
+            <span class="mono" style="color:var(--gold); font-size:11.5px;">STAGE 0 CAP: 340 SHEETS / 5 DAYS</span>
+          </div>
+          <div class="apx-pkg-grid" id="apxPkgGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="apxProofModal" class="apx-modal-backdrop" role="dialog" aria-modal="true"><div class="apx-modal"><div class="apx-modal-head"><div><div class="apx-sec-eye">DUAL-PAYLOAD QR &amp; SHA-256 INSPECTOR</div><h3 id="apxProofTitle" style="font-size:16px;">Controlled Record Proof</h3></div><button type="button" class="apx-btn" onclick="closeModal('apxProofModal')">Close</button></div><div id="apxProofBody" style="display:flex; flex-direction:column; gap:10px; font-size:13px;"></div></div></div>
+
+  <div id="apxBookModal" class="apx-modal-backdrop" role="dialog" aria-modal="true"><div class="apx-modal"><div class="apx-modal-head"><div><div class="apx-sec-eye">SIMULATED INTAKE // STAGE 0 &amp; PACKAGES A-C</div><h3 style="font-size:16px;">Simulate Service / Submittal Audit Inquiry</h3></div><button type="button" class="apx-btn" onclick="closeModal('apxBookModal')">Close</button></div><form id="apxBookForm" class="apx-form-grid"><div class="apx-field"><label>FULL NAME / ROLE</label><input type="text" id="bkName" class="apx-input" required placeholder="e.g., Jane Doe, BIM / Project Manager" /></div><div class="apx-field"><label>WORK EMAIL</label><input type="email" id="bkEmail" class="apx-input" required placeholder="name@company.com" /></div><div class="apx-field"><label>SELECTED PACKAGE</label><select id="bkPackage" class="apx-select"><option value="Stage 0">Stage 0: 1-Week Pilot Submittal &amp; CDE Audit</option><option value="Package A">Package A: Pre-Construction CDE &amp; Permit Readiness</option><option value="Package B">Package B: Active Construction Submittal &amp; RFI Control</option><option value="Package C">Package C: Verified Closeout, O&amp;M &amp; As-Built Handover</option></select></div><div class="apx-field"><label>ACTIVE CDE / PORTAL</label><select id="bkPortal" class="apx-select"><option value="Procore + City Portal">Procore + City Portal</option><option value="Autodesk Construction Cloud (ACC)">Autodesk Construction Cloud (ACC)</option><option value="Google Drive / SharePoint">Google Drive / SharePoint</option></select></div><div class="apx-field full"><label>PROJECT SCOPE / DRAWING VOLUME</label><textarea id="bkNotes" placeholder="Approximate sheet count, target permit or handover date..."></textarea></div><div class="apx-field full" style="flex-direction:row; justify-content:flex-end; gap:8px;"><button type="button" class="apx-btn" onclick="closeModal('apxBookModal')">Cancel</button><button type="submit" class="apx-btn apx-btn-primary">Log Simulated Inquiry</button></div></form><div id="apxBookStatus" class="mono" style="font-size:12px; color:var(--ok); display:none;"></div></div></div>
+
+  <div id="apxSandboxModal" class="apx-modal-backdrop" role="dialog" aria-modal="true"><div class="apx-modal"><div class="apx-modal-head"><div><div class="apx-sec-eye">LIVE CLIENT-SIDE WEBCRYPTO SANDBOX</div><h3 style="font-size:16px;">Compute Local File SHA-256 Digest</h3></div><button type="button" class="apx-btn" onclick="closeModal('apxSandboxModal')">Close</button></div><p style="font-size:13px; color:var(--muted);">Select any local PDF, image, or MP4 file. Your browser computes the genuine SHA-256 cryptographic digest of any local file via WebCrypto (zero upload). Because the ledger contains synthetic fixtures, private files will compute a live hash without matching mock entries.</p><input type="file" id="apxSandboxFile" class="apx-input" style="padding-top:6px;" /><div id="apxSandboxResult" class="apx-panel mono" style="font-size:12px; display:none;"></div></div></div>
+
+  <script src="pub-data-portfolio.js?v=20261228d"></script>
+  <script src="apexlaz-public-3tab.js?v=20261228d"></script>
+</body>
+</html>
